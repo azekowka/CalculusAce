@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { type ReviewEntry, ReviewList } from "@/components/client";
+import { chapters } from "@/content/book";
+import { eoc, eocId, PART_KEYS, PART_NAMES } from "@/content/eoc";
 import { exams, partId } from "@/content/finals";
 import { theorems } from "@/content/theorems";
 import { T } from "@/lib/tex";
@@ -32,6 +34,27 @@ export default function ReviewPage() {
             </>
           ),
           sub: <T en="Past final" ru="Прошлый финал" />,
+        })),
+      ),
+    ),
+    ...eoc.flatMap((c) =>
+      PART_KEYS.flatMap((k) =>
+        c.parts[k].map((it) => ({
+          id: eocId(c.ch, k, it.n),
+          href: `/chapter-review/${c.ch}#${k}${it.n}`,
+          kind: "eoc" as const,
+          title: (
+            <>
+              <T en="Chapter" ru="Глава" /> {c.ch} · <T {...PART_NAMES[k]} />{" "}
+              {it.n}
+            </>
+          ),
+          sub: (
+            <>
+              <T en="Chapter review" ru="Обзор глав" /> ·{" "}
+              <T {...chapters[c.ch]} />
+            </>
+          ),
         })),
       ),
     ),

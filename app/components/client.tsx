@@ -597,10 +597,19 @@ export function CountOf({ kind, ids }: { kind: Kind; ids: string[] }) {
 /* reveal (finals)                                                     */
 /* ------------------------------------------------------------------ */
 
-export function Reveal({ id, children }: { id: string; children: ReactNode }) {
+export function Reveal({
+  id,
+  kind = "solved",
+  children,
+}: {
+  id: string;
+  /** which progress bucket "I solved it" writes to */
+  kind?: "solved" | "eoc";
+  children: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const s = useProgress();
-  const solved = Boolean(s.solved[id]);
+  const solved = Boolean(s[kind][id]);
   const review = Boolean(s.review[id]);
   return (
     <div className="mt-3">
@@ -621,7 +630,7 @@ export function Reveal({ id, children }: { id: string; children: ReactNode }) {
           type="button"
           className="btn btn-sm"
           aria-pressed={solved}
-          onClick={() => actions.toggle("solved", id)}
+          onClick={() => actions.toggle(kind, id)}
         >
           {solved ? (
             <T en="Solved ✓" ru="Решено ✓" />
@@ -989,20 +998,18 @@ export function Trainer({ cards }: { cards: Card[] }) {
 export function HwSection({
   ids,
   labels,
-  kind = "hw",
 }: {
   ids: string[];
   labels: string[];
-  kind?: "hw" | "eoc";
 }) {
   const s = useProgress();
-  const done = count(s, kind, ids);
+  const done = count(s, "hw", ids);
   const all = done === ids.length;
   return (
     <div>
       <div className="flex flex-wrap gap-1.5">
         {ids.map((id, k) => {
-          const on = Boolean(s[kind][id]);
+          const on = Boolean(s.hw[id]);
           return (
             <label
               key={id}
@@ -1016,7 +1023,7 @@ export function HwSection({
                 type="checkbox"
                 className="sr-only"
                 checked={on}
-                onChange={() => actions.toggle(kind, id)}
+                onChange={() => actions.toggle("hw", id)}
               />
               {labels[k]}
             </label>
@@ -1030,7 +1037,7 @@ export function HwSection({
         <button
           type="button"
           className="link-u"
-          onClick={() => actions.setMany(kind, ids, !all)}
+          onClick={() => actions.setMany("hw", ids, !all)}
         >
           {all ? (
             <T en="clear" ru="сбросить" />
@@ -1050,7 +1057,7 @@ export function HwSection({
 export type ReviewEntry = {
   id: string;
   href: string;
-  kind: "theory" | "final";
+  kind: "theory" | "final" | "eoc";
   title: ReactNode;
   sub: ReactNode;
 };
@@ -1068,8 +1075,8 @@ export function ReviewList({ entries }: { entries: ReviewEntry[] }) {
         </p>
         <p className="mt-2 text-[14px] text-muted">
           <T
-            en="Wrong answers in the trainer and “Review later” on finals land here."
-            ru="Сюда попадают ошибки в тренажёре и «Повторить позже» в финалах."
+            en="Wrong answers in the trainer and “Review later” on finals and chapter reviews land here."
+            ru="Сюда попадают ошибки в тренажёре и «Повторить позже» в финалах и обзорах глав."
           />
         </p>
       </div>

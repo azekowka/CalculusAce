@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CountOf } from "@/components/client";
 import { chapters } from "@/content/book";
-import { eoc, eocIds, eocIdsOf, PART_NAMES } from "@/content/eoc";
+import { eoc, eocIds, eocIdsOf, PART_KEYS, PART_NAMES } from "@/content/eoc";
 import { T } from "@/lib/tex";
 
 export const metadata: Metadata = { title: "Chapter review" };
@@ -16,14 +16,14 @@ export default function ChapterReviewIndex() {
         </p>
         <h1 className="title mt-2">
           <T
-            en="Chapter review: the book’s own exam prep"
-            ru="Обзор глав: подготовка к экзамену от самой книги"
+            en="Chapter review: the book’s best end-of-chapter problems"
+            ru="Обзор глав: лучшие задачи из конца каждой главы"
           />
         </h1>
         <p className="mt-3 max-w-2xl text-[15px] text-muted">
           <T
-            en="For every chapter on the syllabus: Questions to Guide Your Review, Practice Exercises, and Additional and Advanced Exercises, straight from Thomas 14e. Tick each item as you finish it."
-            ru="Для каждой главы силлабуса: вопросы для повторения, практические упражнения и дополнительные упражнения — прямо из Thomas 14e. Отмечайте каждый пункт, когда решите его."
+            en="For every chapter on the syllabus, a hand-picked ten from Thomas 14e: 3 Questions to Guide Your Review, 5 Practice Exercises and 2 Additional and Advanced Exercises — each with a detailed solution behind a reveal."
+            ru="Для каждой главы силлабуса — десять отобранных задач из Thomas 14e: 3 вопроса для повторения, 5 практических и 2 дополнительных упражнения — у каждой подробное решение под спойлером."
           />
         </p>
         <p className="num mt-4 font-serif text-[22px]">
@@ -51,12 +51,12 @@ export default function ChapterReviewIndex() {
                   </span>
                 </div>
                 <ul className="flex flex-col gap-1 text-[12.5px] text-muted">
-                  {(["q", "p", "a"] as const).map((k) => (
+                  {PART_KEYS.map((k) => (
                     <li key={k} className="flex justify-between gap-3">
                       <T {...PART_NAMES[k]} />
                       <span className="num">
                         <CountOf kind="eoc" ids={eocIdsOf(c, k)} /> /{" "}
-                        {c.parts[k].count}
+                        {c.parts[k].length}
                       </span>
                     </li>
                   ))}

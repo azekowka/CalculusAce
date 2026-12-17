@@ -9,6 +9,7 @@ Prep app for the Calculus 1 final (Thomas’ Calculus 14e, SI). Black and white,
 | `/trainer` | One multiple-choice question per theorem; misses go to the review pile |
 | `/finals`, `/finals/[year]` | All five past finals (2020, 2022–2025), every part with a reveal-solution control and a 3-hour mock-exam timer |
 | `/homework` | All 566 syllabus problems as tick boxes, with links to the section and its answers |
+| `/chapter-review`, `/chapter-review/[ch]` | End-of-chapter review for Ch. 2–8 and 16: per chapter 3 Questions to Guide Your Review, 5 Practice and 2 Additional/Advanced exercises, each with a detailed reveal-solution |
 | `/review` | Everything you flagged or got wrong |
 | `/cheatsheet` | The whole course on one landscape A4 page (Print → Save as PDF) |
 | `/textbook`, `/textbook/[section]` | The syllabus sections of the book, one PDF per section |
@@ -28,6 +29,7 @@ pnpm build && pnpm lint
 
 - `content/th*.ts`: theorem cards (bilingual, LaTeX in `$…$`); `content/theorems.ts` collects them.
 - `content/finals/y*.ts`: past finals with solutions; `content/finals.ts` collects them.
+- `content/eoc/ch*.ts`: curated end-of-chapter items with solutions; `content/eoc.ts` collects them.
 - `content/book.ts`: textbook sections, page mapping and the homework list; `content/cheatsheet.ts`: the one-pager.
 - `lib/tex.tsx`: KaTeX rendering at build time; `components/plot.tsx`: static SVG plots for the visuals.
 - `lib/store.ts`: progress and settings in `localStorage`; `components/client.tsx`: all interactive pieces.
