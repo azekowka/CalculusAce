@@ -1,26 +1,526 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------
+   Calculus Ace — black & white, LaTeX-flavoured design tokens
+   --------------------------------------------------------------- */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #ffffff;
+  --fg: #0a0a0a;
+  --muted: #6b6b6b;
+  --faint: #a3a3a3;
+  --line: #e7e7e7;
+  --line-strong: #cfcfcf;
+  --subtle: #f6f6f6;
+  --card: #ffffff;
+  --fig-filter: none;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:root[data-theme="dark"] {
+  --bg: #0a0a0a;
+  --fg: #f2f2f2;
+  --muted: #9a9a9a;
+  --faint: #5f5f5f;
+  --line: #232323;
+  --line-strong: #3a3a3a;
+  --subtle: #141414;
+  --card: #0f0f0f;
+  --fig-filter: invert(1);
+  color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :root[data-theme="system"] {
+    --bg: #0a0a0a;
+    --fg: #f2f2f2;
+    --muted: #9a9a9a;
+    --faint: #5f5f5f;
+    --line: #232323;
+    --line-strong: #3a3a3a;
+    --subtle: #141414;
+    --card: #0f0f0f;
+    --fig-filter: invert(1);
+    color-scheme: dark;
   }
 }
 
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-subtle: var(--subtle);
+  --color-card: var(--card);
+  --font-serif:
+    var(--font-cmu), "CMU Serif", "Latin Modern Roman", "Times New Roman", serif;
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* ---------- language switching: both languages are rendered, CSS shows one ---------- */
+html:not([data-lang="ru"]) .ru,
+html[data-lang="ru"] .en {
+  display: none !important;
+}
+
+/* ---------- LaTeX-looking "paper" typography ---------- */
+.paper {
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  line-height: 1.6;
+}
+.paper p + p,
+.paper p + .math-block,
+.paper .math-block + p,
+.paper ul + p,
+.paper p + ul,
+.paper .math-block + ul,
+.paper ul + .math-block {
+  margin-top: 0.55em;
+}
+.paper ul {
+  list-style: none;
+  padding-left: 1.1em;
+}
+.paper li {
+  position: relative;
+}
+.paper li + li {
+  margin-top: 0.25em;
+}
+.paper li::before {
+  content: "–";
+  position: absolute;
+  left: -1.05em;
+  color: var(--muted);
+}
+.paper strong {
+  font-weight: 700;
+}
+
+.math-block {
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.15em 0;
+  margin: 0.3em 0;
+  scrollbar-width: thin;
+}
+.katex {
+  font-size: 1.05em;
+}
+.katex-display {
+  margin: 0;
+}
+
+/* ---------- small, crisp UI primitives ---------- */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.press {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+.press:active {
+  transform: scale(0.97);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 2.25rem;
+  padding: 0 0.9rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  color: var(--fg);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) {
+    border-color: var(--fg);
+  }
+}
+.btn-solid,
+.btn[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--bg);
+  border-color: var(--fg);
+}
+.btn-ghost {
+  border-color: transparent;
+  background: transparent;
+}
+.btn-sm {
+  height: 1.9rem;
+  padding: 0 0.65rem;
+  font-size: 0.8rem;
+  border-radius: 0.5rem;
+}
+:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+}
+
+.kicker {
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 1.2rem + 2.4vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.link-u {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .link-u:hover {
+    text-decoration-color: var(--fg);
+  }
+  .hover-lift {
+    transition:
+      border-color 150ms ease,
+      transform 200ms var(--ease-out);
+  }
+  .hover-lift:hover {
+    border-color: var(--line-strong);
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 1.45rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  font-size: 0.72rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.chip-solid {
+  background: var(--fg);
+  border-color: var(--fg);
+  color: var(--bg);
+}
+
+/* exam-paper figures: grayscale, inverted in dark mode */
+.fig {
+  filter: var(--fig-filter);
+}
+
+/* checkbox — square, B&W */
+.check {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 0.3rem;
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  background: var(--card);
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    transform 160ms var(--ease-out);
+}
+.check:active {
+  transform: scale(0.9);
+}
+.check::after {
+  content: "";
+  width: 0.55rem;
+  height: 0.3rem;
+  border-left: 2px solid var(--bg);
+  border-bottom: 2px solid var(--bg);
+  transform: translateY(-1px) rotate(-45deg) scale(0.6);
+  opacity: 0;
+  transition:
+    opacity 120ms ease,
+    transform 160ms var(--ease-out);
+}
+.check:checked {
+  background: var(--fg);
+  border-color: var(--fg);
+}
+.check:checked::after {
+  opacity: 1;
+  transform: translateY(-1px) rotate(-45deg) scale(1);
+}
+
+/* reveal panels */
+.reveal {
+  animation: reveal-in 240ms var(--ease-out);
+}
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+    filter: blur(2px);
+  }
+}
+
+/* Q.E.D. stamp */
+.qed-stamp {
+  animation: qed 420ms var(--ease-out) both;
+}
+@keyframes qed {
+  0% {
+    opacity: 0;
+    transform: scale(1.5) rotate(-14deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.96) rotate(-8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-8deg);
+  }
+}
+
+.shake {
+  animation: shake 320ms var(--ease-out);
+}
+@keyframes shake {
+  20% {
+    transform: translateX(-4px);
+  }
+  40% {
+    transform: translateX(4px);
+  }
+  60% {
+    transform: translateX(-2px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+.pop {
+  animation: pop 260ms var(--ease-out);
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.94);
+    opacity: 0.4;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* progress numbers wait for localStorage, so they never jump from 0 */
+.await-hydration {
+  transition: opacity 200ms ease;
+}
+html:not([data-ready]) .await-hydration {
+  opacity: 0;
+}
+
+.bar {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.bar > span {
+  display: block;
+  height: 100%;
+  background: var(--fg);
+  border-radius: 999px;
+  transform-origin: left;
+  transition: transform 500ms var(--ease-out);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* ---------- cheatsheet ---------- */
+.cheat {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  line-height: 1.4;
+  column-gap: 1.5rem;
+  column-rule: 1px solid var(--line);
+}
+@media (min-width: 720px) {
+  .cheat {
+    columns: 2;
+  }
+}
+@media (min-width: 1000px) {
+  .cheat {
+    columns: 3;
+  }
+}
+.cheat-title {
+  column-span: all;
+  border-bottom: 1.5px solid var(--fg);
+  padding-bottom: 0.35em;
+  margin-bottom: 0.6em;
+  font-size: 1.15em;
+}
+.cheat-block {
+  break-inside: avoid-column;
+  margin-bottom: 0.8em;
+}
+.cheat-block h3 {
+  font-weight: 700;
+  font-size: 1.02em;
+  border-bottom: 1px solid var(--line-strong);
+  margin-bottom: 0.25em;
+}
+.cheat-block li {
+  break-inside: avoid;
+  padding-left: 0.8em;
+  text-indent: -0.8em;
+}
+.cheat-block li::before {
+  content: "· ";
+  color: var(--muted);
+}
+.cheat-block li + li {
+  margin-top: 0.2em;
+}
+.cheat .katex {
+  font-size: 1.04em;
+}
+.cheat-foot {
+  column-span: all;
+  border-top: 1px solid var(--line-strong);
+  padding-top: 0.3em;
+  font-style: italic;
+  color: var(--muted);
+}
+
+/* ---------- print (cheatsheet → PDF) ---------- */
+@media print {
+  :root,
+  :root[data-theme="dark"],
+  :root[data-theme="system"] {
+    --bg: #fff;
+    --fg: #000;
+    --muted: #333;
+    --faint: #777;
+    --line: #bbb;
+    --line-strong: #999;
+    --subtle: #fff;
+    --card: #fff;
+    --fig-filter: none;
+    color-scheme: light;
+  }
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+  @page {
+    size: A4 landscape;
+    margin: 6mm;
+  }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  .cheat {
+    columns: 4 !important;
+    font-size: 8.3pt;
+    line-height: 1.3;
+    column-gap: 3.5mm;
+  }
+  .cheat-block {
+    margin-bottom: 0.45em;
+  }
+  .cheat-block li + li {
+    margin-top: 0.08em;
+  }
 }
