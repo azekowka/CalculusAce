@@ -6,7 +6,14 @@ import { useSyncExternalStore } from "react";
  * Progress lives in localStorage — no login, no server.
  * Keys are stable so progress survives redeploys.
  */
-export type Kind = "hw" | "read" | "drill" | "solved" | "review" | "plan";
+export type Kind =
+  | "hw"
+  | "read"
+  | "drill"
+  | "solved"
+  | "review"
+  | "plan"
+  | "eoc";
 
 export type State = {
   v: 1;
@@ -16,6 +23,8 @@ export type State = {
   solved: Record<string, number>;
   review: Record<string, number>;
   plan: Record<string, number>;
+  /** end-of-chapter review questions & exercises */
+  eoc: Record<string, number>;
   days: string[];
 };
 
@@ -29,6 +38,7 @@ const empty = (): State => ({
   solved: {},
   review: {},
   plan: {},
+  eoc: {},
   days: [],
 });
 

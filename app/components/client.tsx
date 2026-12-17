@@ -53,6 +53,7 @@ export const NAV: { href: string; en: string; ru: string }[] = [
   { href: "/trainer", en: "Trainer", ru: "Тренажёр" },
   { href: "/finals", en: "Finals", ru: "Финалы" },
   { href: "/homework", en: "Homework", ru: "Домашка" },
+  { href: "/chapter-review", en: "Chapter review", ru: "Обзор глав" },
   { href: "/review", en: "Review", ru: "Повторение" },
   { href: "/cheatsheet", en: "Cheatsheet", ru: "Шпаргалка" },
   { href: "/textbook", en: "Textbook", ru: "Учебник" },
@@ -317,6 +318,7 @@ type DashProps = {
   hwIds: string[];
   theoryIds: string[];
   finalsIds: string[];
+  eocIds: string[];
   plan: { id: string; date: string; en: string; ru: string; href: string }[];
 };
 
@@ -355,15 +357,50 @@ function Tile({
   );
 }
 
-export function Dashboard({ hwIds, theoryIds, finalsIds, plan }: DashProps) {
+function MiniBar({
+  href,
+  label,
+  value,
+  total,
+}: {
+  href: string;
+  label: ReactNode;
+  value: number;
+  total: number;
+}) {
+  return (
+    <Link href={href} className="card press hover-lift px-4 py-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-[12px] text-muted">{label}</span>
+        <span className="await-hydration num font-serif text-[18px]">
+          {value}
+          <span className="text-faint"> / {total}</span>
+        </span>
+      </div>
+      <div className="bar mt-2">
+        <span style={{ transform: `scaleX(${value / total})` }} />
+      </div>
+    </Link>
+  );
+}
+
+export function Dashboard({
+  hwIds,
+  theoryIds,
+  finalsIds,
+  eocIds,
+  plan,
+}: DashProps) {
   const s = useProgress();
   const hw = count(s, "hw", hwIds);
   const read = count(s, "read", theoryIds);
   const drill = count(s, "drill", theoryIds);
   const solved = count(s, "solved", finalsIds);
+  const eoc = count(s, "eoc", eocIds);
   const review = count(s, "review");
-  const total = hwIds.length + theoryIds.length * 2 + finalsIds.length;
-  const frac = (hw + read + drill + solved) / total;
+  const total =
+    hwIds.length + theoryIds.length * 2 + finalsIds.length + eocIds.length;
+  const frac = (hw + read + drill + solved + eoc) / total;
   const rank = rankFor(frac);
   const st = streak(s);
   const [joke, setJoke] = useState(0);
@@ -411,20 +448,20 @@ export function Dashboard({ hwIds, theoryIds, finalsIds, plan }: DashProps) {
             {st} <T en="day streak" ru="дн. подряд" />
           </div>
         </div>
-        <Link href="/finals" className="card press hover-lift p-4">
-          <div className="text-[12px] text-muted">
-            <T en="Past finals solved" ru="Решено задач финалов" />
-          </div>
-          <div className="await-hydration num mt-1 font-serif text-[22px]">
-            {solved}
-            <span className="text-faint"> / {finalsIds.length}</span>
-          </div>
-          <div className="bar mt-3">
-            <span
-              style={{ transform: `scaleX(${solved / finalsIds.length})` }}
-            />
-          </div>
-        </Link>
+        <div className="grid gap-3">
+          <MiniBar
+            href="/finals"
+            label={<T en="Past finals solved" ru="Решено задач финалов" />}
+            value={solved}
+            total={finalsIds.length}
+          />
+          <MiniBar
+            href="/chapter-review"
+            label={<T en="End-of-chapter done" ru="Обзор глав решено" />}
+            value={eoc}
+            total={eocIds.length}
+          />
+        </div>
         <div className="card flex flex-col justify-between gap-2 p-4">
           <div className="text-[12px] text-muted">
             <T en="Joke of the day" ru="Шутка дня" />
@@ -952,18 +989,20 @@ export function Trainer({ cards }: { cards: Card[] }) {
 export function HwSection({
   ids,
   labels,
+  kind = "hw",
 }: {
   ids: string[];
   labels: string[];
+  kind?: "hw" | "eoc";
 }) {
   const s = useProgress();
-  const done = count(s, "hw", ids);
+  const done = count(s, kind, ids);
   const all = done === ids.length;
   return (
     <div>
       <div className="flex flex-wrap gap-1.5">
         {ids.map((id, k) => {
-          const on = Boolean(s.hw[id]);
+          const on = Boolean(s[kind][id]);
           return (
             <label
               key={id}
@@ -977,7 +1016,7 @@ export function HwSection({
                 type="checkbox"
                 className="sr-only"
                 checked={on}
-                onChange={() => actions.toggle("hw", id)}
+                onChange={() => actions.toggle(kind, id)}
               />
               {labels[k]}
             </label>
@@ -991,7 +1030,7 @@ export function HwSection({
         <button
           type="button"
           className="link-u"
-          onClick={() => actions.setMany("hw", ids, !all)}
+          onClick={() => actions.setMany(kind, ids, !all)}
         >
           {all ? (
             <T en="clear" ru="сбросить" />

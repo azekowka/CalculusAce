@@ -1,6 +1,7 @@
 import { Countdown, Dashboard } from "@/components/client";
 import { Plot } from "@/components/plot";
 import { homeworkIds } from "@/content/book";
+import { eocIds } from "@/content/eoc";
 import { allPartIds } from "@/content/finals";
 import { theoremIds } from "@/content/theorems";
 import { T } from "@/lib/tex";
@@ -110,6 +111,7 @@ export default function Home() {
         hwIds={homeworkIds}
         theoryIds={theoremIds}
         finalsIds={allPartIds}
+        eocIds={eocIds}
         plan={plan}
       />
     </div>
