@@ -59,7 +59,7 @@ export default function TheoryIndex() {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block font-serif text-[16.5px] leading-snug">
-                        <T {...t.name} />
+                        <Bi t={t.name} inline />
                       </span>
                       <span className="mt-1 block text-[12px] text-muted">
                         §{t.sec} · <T {...KIND[t.kind ?? "theorem"]} />

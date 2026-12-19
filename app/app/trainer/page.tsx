@@ -10,7 +10,7 @@ export default function TrainerPage() {
     id: t.id,
     n: t.n,
     sec: t.sec,
-    name: <T {...t.name} />,
+    name: <Bi t={t.name} inline />,
     q: <Bi t={t.drill.q} />,
     opts: t.drill.opts.map((o, k) => (
       <Bi key={`o${k.toString()}`} t={o} inline />
