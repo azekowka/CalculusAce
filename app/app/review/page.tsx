@@ -4,7 +4,7 @@ import { chapters } from "@/content/book";
 import { eoc, eocId, PART_KEYS, PART_NAMES } from "@/content/eoc";
 import { exams, partId } from "@/content/finals";
 import { theorems } from "@/content/theorems";
-import { T } from "@/lib/tex";
+import { Bi, T } from "@/lib/tex";
 
 export const metadata: Metadata = { title: "Review" };
 
@@ -14,7 +14,7 @@ export default function ReviewPage() {
       id: t.id,
       href: `/theory/${t.id}`,
       kind: "theory" as const,
-      title: <T {...t.name} />,
+      title: <Bi t={t.name} inline />,
       sub: (
         <>
           <T en="Theory" ru="Теория" /> · §{t.sec}

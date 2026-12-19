@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { PdfFrame } from "@/components/client";
 import { answers, sectionBySlug, sections, slug } from "@/content/book";
 import { theorems } from "@/content/theorems";
-import { T } from "@/lib/tex";
+import { Bi, T } from "@/lib/tex";
 
 export function generateStaticParams() {
   return sections.map((s) => ({ section: slug(s.id) }));
@@ -70,7 +70,7 @@ export default async function SectionPage({
               href={`/theory/${t.id}`}
               className="chip press hover:border-line-strong"
             >
-              <T {...t.name} />
+              <Bi t={t.name} inline />
             </Link>
           ))}
         </div>

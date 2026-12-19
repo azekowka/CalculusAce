@@ -71,7 +71,7 @@ export default async function TheoremPage({
           </span>
         </p>
         <h1 className="title mt-2">
-          <T {...t.name} />
+          <Bi t={t.name} inline />
         </h1>
         <p className="mt-2 text-[13px] text-muted">
           Thomas 14e · §{t.sec} <T {...sec.title} /> · <T en="p." ru="с." />{" "}
@@ -144,7 +144,7 @@ export default async function TheoremPage({
           <Link href={`/theory/${prev.id}`} className="press min-w-0">
             <span className="block text-[12px] text-muted">← {prev.n}</span>
             <span className="link-u block truncate font-serif">
-              <T {...prev.name} />
+              <Bi t={prev.name} inline />
             </span>
           </Link>
         ) : (
@@ -157,7 +157,7 @@ export default async function TheoremPage({
           >
             <span className="block text-[12px] text-muted">{next.n} →</span>
             <span className="link-u block truncate font-serif">
-              <T {...next.name} />
+              <Bi t={next.name} inline />
             </span>
           </Link>
         ) : (
